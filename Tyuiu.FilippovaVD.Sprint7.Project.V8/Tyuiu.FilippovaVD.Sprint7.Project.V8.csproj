@@ -8,4 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Tyuiu.FilippovaVD.Sprint7.Project.V8.Lib\Tyuiu.FilippovaVD.Sprint7.Project.V8.Lib.csproj" />
+  </ItemGroup>
+
 </Project>

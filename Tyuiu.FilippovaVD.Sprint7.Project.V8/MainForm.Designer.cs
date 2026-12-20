@@ -1,6 +1,6 @@
 ﻿namespace Tyuiu.FilippovaVD.Sprint7.Project.V8
 {
-    partial class Form1
+    partial class MainForm
     {
         /// <summary>
         ///  Required designer variable.
