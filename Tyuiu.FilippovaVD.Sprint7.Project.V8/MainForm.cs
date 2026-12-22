@@ -39,6 +39,8 @@ public partial class MainForm : Form
         source.DataSource = allTrips;
         grid.DataSource = source;
 
+        SetRussianColumnHeaders();
+
         AddDemoData();
         ApplyView();
     }
@@ -280,7 +282,7 @@ public partial class MainForm : Form
         };
 
         status.Items.Add(
-            new ToolStripStatusLabel("Проект: Project.V8"));
+            new ToolStripStatusLabel("Проект: Tyuiu.FilippovaVD.Sprint7.Project.V8"));
 
         status.Items.Add(
             new ToolStripStatusLabel { Spring = true });
@@ -319,6 +321,10 @@ public partial class MainForm : Form
             TechnicalCondition = "Исправен",
             CarLocation = "Тюмень",
 
+            AverageSpeed = 50,
+            LoadCapacity = 5,
+            FuelConsumptionPer100Km = 18,
+
             DriverPersonnelNumber = "001",
             DriverFullName = "Иванов Иван Иванович",
 
@@ -341,6 +347,10 @@ public partial class MainForm : Form
             CarBrand = "КАМАЗ",
             TechnicalCondition = "Исправен",
             CarLocation = "Тюмень",
+
+            AverageSpeed = 60,
+            LoadCapacity = 10,
+            FuelConsumptionPer100Km = 25,
 
             DriverPersonnelNumber = "002",
             DriverFullName = "Петров Пётр Сергеевич",
@@ -763,6 +773,42 @@ public partial class MainForm : Form
             }
 
             throw new FormatException();
+        }
+    }
+    private void SetRussianColumnHeaders()
+    {
+        string[,] headers =
+        {
+        { "CarNumber", "Государственный номер" },
+        { "CarBrand", "Марка автомобиля" },
+        { "TechnicalCondition", "Техническое состояние" },
+        { "CarLocation", "Местонахождение" },
+        { "AverageSpeed", "Средняя скорость" },
+        { "LoadCapacity", "Грузоподъёмность" },
+        { "FuelConsumptionPer100Km", "Расход топлива на 100 км" },
+        { "DriverPersonnelNumber", "Табельный номер водителя" },
+        { "DriverFullName", "ФИО водителя" },
+        { "DriverBirthDate", "Дата рождения водителя" },
+        { "DriverExperienceYears", "Стаж водителя (лет)" },
+        { "DriverSalary", "Заработная плата" },
+        { "DepartureDate", "Дата отправления" },
+        { "ArrivalDate", "Дата прибытия" },
+        { "Destination", "Место назначения" },
+        { "DistanceKm", "Расстояние (км)" },
+        { "FuelUsedLitres", "Использовано топлива (л)" },
+        { "CargoMassTons", "Масса груза (т)" }
+    };
+
+        foreach (DataGridViewColumn column in grid.Columns)
+        {
+            for (int i = 0; i < headers.GetLength(0); i++)
+            {
+                if (column.Name == headers[i, 0])
+                {
+                    column.HeaderText = headers[i, 1];
+                    break;
+                }
+            }
         }
     }
 }

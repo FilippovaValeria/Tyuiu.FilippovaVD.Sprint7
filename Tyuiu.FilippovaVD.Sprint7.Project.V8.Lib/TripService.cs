@@ -115,27 +115,27 @@ namespace Tyuiu.FilippovaVD.Sprint7.Project.V8.Lib
                     t.CarBrand,
                     t.TechnicalCondition,
                     t.CarLocation,
-                    t.AverageSpeed.ToString(CultureInfo.InvariantCulture),
-                    t.LoadCapacity.ToString(CultureInfo.InvariantCulture),
-                    t.FuelConsumptionPer100Km.ToString(CultureInfo.InvariantCulture),
+                    FormatDecimal(t.AverageSpeed),
+                    FormatDecimal(t.LoadCapacity),
+                    FormatDecimal(t.FuelConsumptionPer100Km),
                     t.DriverPersonnelNumber,
                     t.DriverFullName,
                     t.DriverBirthDate.ToString("yyyy-MM-dd"),
                     t.DriverExperienceYears.ToString(),
-                    t.DriverSalary.ToString(CultureInfo.InvariantCulture),
+                    FormatDecimal(t.DriverSalary),
                     t.DepartureDate.ToString("yyyy-MM-dd"),
                     t.ArrivalDate.ToString("yyyy-MM-dd"),
                     t.Destination,
-                    t.DistanceKm.ToString(CultureInfo.InvariantCulture),
-                    t.FuelUsedLitres.ToString(CultureInfo.InvariantCulture),
-                    t.CargoMassTons.ToString(CultureInfo.InvariantCulture)
+                    FormatDecimal(t.DistanceKm),
+                    FormatDecimal(t.FuelUsedLitres),
+                    FormatDecimal(t.CargoMassTons)
                 };
 
-                    lines.Add(string.Join(";", values.Select(Escape)));
-                }
-
-                File.WriteAllLines(filePath, lines, Encoding.UTF8);
+                lines.Add(string.Join(";", values.Select(Escape)));
             }
+
+            File.WriteAllLines(filePath, lines, Encoding.UTF8);
+        }
 
         public List<Trip> Load(string filePath)
         {
@@ -163,9 +163,9 @@ namespace Tyuiu.FilippovaVD.Sprint7.Project.V8.Lib
                     TechnicalCondition = values[2],
                     CarLocation = values[3],
 
-                    AverageSpeed = decimal.Parse(values[4], CultureInfo.InvariantCulture),
-                    LoadCapacity = decimal.Parse(values[5], CultureInfo.InvariantCulture),
-                    FuelConsumptionPer100Km = decimal.Parse(values[6], CultureInfo.InvariantCulture),
+                    AverageSpeed = ParseDecimal(values[4]),
+                    LoadCapacity = ParseDecimal(values[5]),
+                    FuelConsumptionPer100Km = ParseDecimal(values[6]),
 
                     DriverPersonnelNumber = values[7],
                     DriverFullName = values[8],
@@ -173,7 +173,7 @@ namespace Tyuiu.FilippovaVD.Sprint7.Project.V8.Lib
                         values[9], "yyyy-MM-dd", CultureInfo.InvariantCulture),
 
                     DriverExperienceYears = int.Parse(values[10]),
-                    DriverSalary = decimal.Parse(values[11], CultureInfo.InvariantCulture),
+                    DriverSalary = ParseDecimal(values[11]),
 
                     DepartureDate = DateTime.ParseExact(
                         values[12], "yyyy-MM-dd", CultureInfo.InvariantCulture),
@@ -182,9 +182,9 @@ namespace Tyuiu.FilippovaVD.Sprint7.Project.V8.Lib
                         values[13], "yyyy-MM-dd", CultureInfo.InvariantCulture),
 
                     Destination = values[14],
-                    DistanceKm = decimal.Parse(values[15], CultureInfo.InvariantCulture),
-                    FuelUsedLitres = decimal.Parse(values[16], CultureInfo.InvariantCulture),
-                    CargoMassTons = decimal.Parse(values[17], CultureInfo.InvariantCulture)
+                    DistanceKm = ParseDecimal(values[15]),
+                    FuelUsedLitres = ParseDecimal(values[16]),
+                    CargoMassTons = ParseDecimal(values[17])
                 };
 
                 trips.Add(trip);
@@ -237,6 +237,16 @@ namespace Tyuiu.FilippovaVD.Sprint7.Project.V8.Lib
 
             return result;
         }
+
+        private string FormatDecimal(decimal value)
+        {
+            return value.ToString("0.################", CultureInfo.GetCultureInfo("ru-RU"));
+        }
+
+        private decimal ParseDecimal(string value)
+        {
+            return decimal.Parse(value, NumberStyles.Number,
+                CultureInfo.GetCultureInfo("ru-RU"));
+        }
     }
 }
-                
