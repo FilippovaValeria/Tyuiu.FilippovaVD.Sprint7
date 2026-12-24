@@ -367,6 +367,116 @@ public partial class MainForm : Form
             FuelUsedLitres = 86.8m,
             CargoMassTons = 7.5m
         });
+
+        allTrips.Add(new Trip
+        {
+            CarNumber = "С321МН72",
+            CarBrand = "ГАЗель Бизнес",
+            TechnicalCondition = "Исправен",
+            CarLocation = "Тюмень",
+            AverageSpeed = 55,
+            LoadCapacity = 1.5m,
+            FuelConsumptionPer100Km = 16,
+            DriverPersonnelNumber = "003",
+            DriverFullName = "Сидоров Алексей Петрович",
+            DriverBirthDate = new DateTime(1990, 5, 14),
+            DriverExperienceYears = 9,
+            DriverSalary = 60000,
+            DepartureDate = DateTime.Today.AddDays(-6),
+            ArrivalDate = DateTime.Today.AddDays(-6),
+            Destination = "Ялуторовск",
+            DistanceKm = 85,
+            FuelUsedLitres = 13.6m,
+            CargoMassTons = 0.8m
+        });
+
+        allTrips.Add(new Trip
+        {
+            CarNumber = "Е456КТ72",
+            CarBrand = "КАМАЗ",
+            TechnicalCondition = "Исправен",
+            CarLocation = "Тюмень",
+            AverageSpeed = 65,
+            LoadCapacity = 10,
+            FuelConsumptionPer100Km = 27,
+            DriverPersonnelNumber = "004",
+            DriverFullName = "Смирнов Андрей Викторович",
+            DriverBirthDate = new DateTime(1985, 3, 21),
+            DriverExperienceYears = 15,
+            DriverSalary = 85000,
+            DepartureDate = DateTime.Today.AddDays(-5),
+            ArrivalDate = DateTime.Today.AddDays(-5),
+            Destination = "Екатеринбург",
+            DistanceKm = 330,
+            FuelUsedLitres = 89.1m,
+            CargoMassTons = 8.5m
+        });
+
+        allTrips.Add(new Trip
+        {
+            CarNumber = "К789ОР72",
+            CarBrand = "УАЗ Профи",
+            TechnicalCondition = "Исправен",
+            CarLocation = "Тюмень",
+            AverageSpeed = 60,
+            LoadCapacity = 1.5m,
+            FuelConsumptionPer100Km = 14,
+            DriverPersonnelNumber = "005",
+            DriverFullName = "Кузнецов Дмитрий Олегович",
+            DriverBirthDate = new DateTime(1992, 7, 10),
+            DriverExperienceYears = 7,
+            DriverSalary = 55000,
+            DepartureDate = DateTime.Today.AddDays(-4),
+            ArrivalDate = DateTime.Today.AddDays(-4),
+            Destination = "Заводоуковск",
+            DistanceKm = 100,
+            FuelUsedLitres = 14,
+            CargoMassTons = 0.9m
+        });
+
+        allTrips.Add(new Trip
+        {
+            CarNumber = "М123АВ72",
+            CarBrand = "Валдай",
+            TechnicalCondition = "Исправен",
+            CarLocation = "Тюмень",
+            AverageSpeed = 70,
+            LoadCapacity = 3.5m,
+            FuelConsumptionPer100Km = 20,
+            DriverPersonnelNumber = "006",
+            DriverFullName = "Волков Сергей Николаевич",
+            DriverBirthDate = new DateTime(1987, 11, 5),
+            DriverExperienceYears = 13,
+            DriverSalary = 72000,
+            DepartureDate = DateTime.Today.AddDays(-3),
+            ArrivalDate = DateTime.Today.AddDays(-3),
+            Destination = "Омск",
+            DistanceKm = 620,
+            FuelUsedLitres = 124,
+            CargoMassTons = 2.7m
+        });
+
+        allTrips.Add(new Trip
+        {
+            CarNumber = "Н555ВС72",
+            CarBrand = "ГАЗон Next",
+            TechnicalCondition = "Исправен",
+            CarLocation = "Тюмень",
+            AverageSpeed = 58,
+            LoadCapacity = 5,
+            FuelConsumptionPer100Km = 19,
+            DriverPersonnelNumber = "007",
+            DriverFullName = "Морозов Павел Александрович",
+            DriverBirthDate = new DateTime(1991, 2, 18),
+            DriverExperienceYears = 8,
+            DriverSalary = 68000,
+            DepartureDate = DateTime.Today,
+            ArrivalDate = DateTime.Today,
+            Destination = "Курган",
+            DistanceKm = 200,
+            FuelUsedLitres = 38,
+            CargoMassTons = 3.2m
+        });
     }
 
     private void ApplyView()
@@ -532,19 +642,8 @@ public partial class MainForm : Form
 
     private void ShowStatistics()
     {
-        var s = service.GetStatistics(allTrips);
-
-        MessageBox.Show(
-            $"Количество рейсов: {s.Count}\n" +
-            $"Общий пробег: {s.TotalDistance:N2} км\n" +
-            $"Средний пробег: {s.AverageDistance:N2} км\n" +
-            $"Минимальный пробег: {s.MinDistance:N2} км\n" +
-            $"Максимальный пробег: {s.MaxDistance:N2} км\n" +
-            $"Расход топлива: {s.TotalFuel:N2} л\n" +
-            $"Масса груза: {s.TotalCargo:N2} т",
-            "Статистика",
-            MessageBoxButtons.OK,
-            MessageBoxIcon.Information);
+        using StatisticsForm form = new StatisticsForm(allTrips.ToList());
+        form.ShowDialog(this);
     }
     public class TripEditForm : Form
     {
@@ -810,5 +909,386 @@ public partial class MainForm : Form
                 }
             }
         }
+    }
+}
+public class StatisticsForm : Form
+{
+    private readonly List<Trip> trips;
+
+    private ComboBox comboPeriod;
+
+    private ComboBox comboChartType;
+    private Label labelStats;
+    private Panel chartPanel;
+
+    private List<(string Label, decimal Value)> chartData =
+        new List<(string, decimal)>();
+
+    public StatisticsForm(List<Trip> trips)
+    {
+        this.trips = trips;
+
+        Text = "Статистика автотранспортного предприятия";
+        Size = new Size(1000, 700);
+        MinimumSize = new Size(800, 550);
+        StartPosition = FormStartPosition.CenterParent;
+        BackColor = Color.White;
+        Font = new Font("Segoe UI", 10);
+
+        BuildInterface();
+        UpdateStatistics();
+    }
+
+    private void BuildInterface()
+    {
+        TableLayoutPanel root = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 1,
+            RowCount = 3,
+            Padding = new Padding(20)
+        };
+
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 65));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 170));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        Controls.Add(root);
+
+
+        FlowLayoutPanel periodPanel = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            Padding = new Padding(5),
+            WrapContents = false
+        };
+
+        periodPanel.Controls.Add(new Label
+        {
+            Text = "Период статистики:",
+            AutoSize = true,
+            Margin = new Padding(5, 10, 10, 5)
+        });
+
+        comboPeriod = new ComboBox
+        {
+            Width = 230,
+            DropDownStyle = ComboBoxStyle.DropDownList
+        };
+
+        comboPeriod.Items.AddRange(new object[]
+        {
+            "Последние 7 дней",
+            "Текущий месяц",
+            "Текущий квартал",
+            "Текущий год",
+            "За всё время"
+        });
+
+        comboPeriod.SelectedIndex = 4;
+        comboPeriod.SelectedIndexChanged += (s, e) =>
+        {
+            UpdateStatistics();
+        };
+
+        periodPanel.Controls.Add(comboPeriod);
+
+        periodPanel.Controls.Add(new Label
+        {
+            Text = "Вид диаграммы:",
+            AutoSize = true,
+            Margin = new Padding(20, 10, 5, 5)
+        });
+
+        comboChartType = new ComboBox
+        {
+            Width = 250,
+            DropDownStyle = ComboBoxStyle.DropDownList
+        };
+
+        comboChartType.Items.AddRange(new object[]
+        {
+    "Пробег автомобилей",
+    "Грузоподъёмность машин"
+        });
+
+        comboChartType.SelectedIndex = 0;
+
+        comboChartType.SelectedIndexChanged += (s, e) =>
+        {
+            UpdateStatistics();
+        };
+
+        periodPanel.Controls.Add(comboChartType);
+
+        root.Controls.Add(periodPanel, 0, 0);
+
+
+        labelStats = new Label
+        {
+            Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 12),
+            Padding = new Padding(10),
+            BackColor = Color.FromArgb(240, 244, 248),
+            BorderStyle = BorderStyle.FixedSingle
+        };
+
+        root.Controls.Add(labelStats, 0, 1);
+
+
+        chartPanel = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.White,
+            BorderStyle = BorderStyle.FixedSingle
+        };
+
+        chartPanel.Paint += DrawChart;
+
+        root.Controls.Add(chartPanel, 0, 2);
+    }
+
+    private void UpdateStatistics()
+    {
+        DateTime today = DateTime.Today;
+
+        DateTime startDate = DateTime.MinValue;
+        DateTime endDate = today.AddDays(1);
+
+        switch (comboPeriod.SelectedIndex)
+        {
+            case 0:
+                startDate = today.AddDays(-6);
+                break;
+
+            case 1:
+                startDate = new DateTime(today.Year, today.Month, 1);
+                break;
+
+            case 2:
+                int quarter = (today.Month - 1) / 3;
+                int month = quarter * 3 + 1;
+
+                startDate = new DateTime(today.Year, month, 1);
+                break;
+
+            case 3:
+                startDate = new DateTime(today.Year, 1, 1);
+                break;
+
+            case 4:
+                startDate = DateTime.MinValue;
+                endDate = DateTime.MaxValue;
+                break;
+        }
+
+        List<Trip> filtered = trips
+            .Where(t => t.DepartureDate >= startDate &&
+                        t.DepartureDate < endDate)
+            .ToList();
+
+        decimal totalDistance = filtered.Sum(t => t.DistanceKm);
+        decimal totalFuel = filtered.Sum(t => t.FuelUsedLitres);
+        decimal totalCargo = filtered.Sum(t => t.CargoMassTons);
+
+        decimal averageDistance = filtered.Count > 0
+            ? totalDistance / filtered.Count
+            : 0;
+
+        labelStats.Text =
+            $"Количество рейсов: {filtered.Count}\n" +
+            $"Общий пробег: {totalDistance:N2} км\n" +
+            $"Средний пробег: {averageDistance:N2} км\n" +
+            $"Расход топлива: {totalFuel:N2} л\n" +
+            $"Перевезено груза: {totalCargo:N2} т";
+
+        BuildChartData(filtered);
+
+        chartPanel.Invalidate();
+    }
+
+    private void BuildChartData(List<Trip> filtered)
+    {
+        chartData.Clear();
+
+        if (comboChartType.SelectedIndex == 1)
+        {
+            var groups = filtered
+                .GroupBy(t => t.CarNumber)
+                .OrderBy(g => g.Key);
+
+            foreach (var group in groups)
+            {
+                Trip car = group.First();
+
+                chartData.Add((
+                    car.CarNumber,
+                    group.Max(t => t.LoadCapacity)
+                ));
+            }
+
+            return;
+        }
+
+        if (comboPeriod.SelectedIndex == 0 ||
+            comboPeriod.SelectedIndex == 1)
+        {
+            var groups = filtered
+                .GroupBy(t => t.DepartureDate.Date)
+                .OrderBy(g => g.Key);
+
+            foreach (var group in groups)
+            {
+                chartData.Add((
+                    group.Key.ToString("dd.MM"),
+                    group.Sum(t => t.DistanceKm)
+                ));
+            }
+        }
+        else
+        {
+            var groups = filtered
+                .GroupBy(t => new
+                {
+                    t.DepartureDate.Year,
+                    t.DepartureDate.Month
+                })
+                .OrderBy(g => g.Key.Year)
+                .ThenBy(g => g.Key.Month);
+
+            foreach (var group in groups)
+            {
+                chartData.Add((
+                    $"{group.Key.Month:00}.{group.Key.Year}",
+                    group.Sum(t => t.DistanceKm)
+                ));
+            }
+        }
+    }
+
+    private void DrawChart(object sender, PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+
+        g.SmoothingMode =
+            System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+        int width = chartPanel.ClientSize.Width;
+        int height = chartPanel.ClientSize.Height;
+
+        using Font titleFont = new Font("Segoe UI", 13, FontStyle.Bold);
+        using Font textFont = new Font("Segoe UI", 9);
+        using Brush textBrush = new SolidBrush(Color.Black);
+
+        g.DrawString(
+            comboChartType.SelectedIndex == 1
+    ? "Сравнение грузоподъёмности автомобилей"
+    : "Пробег автомобилей за выбранный период",
+            titleFont,
+            textBrush,
+            20,
+            15
+        );
+
+        if (chartData.Count == 0)
+        {
+            g.DrawString(
+                "За выбранный период рейсов нет.",
+                textFont,
+                textBrush,
+                20,
+                65
+            );
+
+            return;
+        }
+
+        int left = 65;
+        int right = 25;
+        int top = 65;
+        int bottom = 65;
+
+        int chartWidth = width - left - right;
+        int chartHeight = height - top - bottom;
+
+        if (chartWidth <= 0 || chartHeight <= 0)
+            return;
+
+        decimal maxValue = chartData.Max(x => x.Value);
+
+        if (maxValue <= 0)
+            maxValue = 1;
+
+        int count = chartData.Count;
+
+        float slotWidth = (float)chartWidth / count;
+        float barWidth = Math.Max(5, slotWidth * 0.6f);
+
+        using Pen axisPen = new Pen(Color.Gray, 1);
+        using Brush barBrush = new SolidBrush(
+            Color.FromArgb(55, 120, 190));
+
+        g.DrawLine(
+            axisPen,
+            left,
+            top,
+            left,
+            top + chartHeight
+        );
+
+        g.DrawLine(
+            axisPen,
+            left,
+            top + chartHeight,
+            left + chartWidth,
+            top + chartHeight
+        );
+
+        for (int i = 0; i < count; i++)
+        {
+            decimal value = chartData[i].Value;
+
+            float barHeight = (float)(
+                value / maxValue * chartHeight
+            );
+
+            float x = left + i * slotWidth +
+                      (slotWidth - barWidth) / 2;
+
+            float y = top + chartHeight - barHeight;
+
+            g.FillRectangle(
+                barBrush,
+                x,
+                y,
+                barWidth,
+                barHeight);
+
+            g.DrawString(
+                value.ToString("0.##"),
+                textFont,
+                textBrush,
+                x,
+                Math.Max(top, y - 20)
+            );
+
+            g.DrawString(
+                chartData[i].Label,
+                textFont,
+                textBrush,
+                x - 5,
+                top + chartHeight + 8
+            );
+        }
+
+        g.DrawString(
+            comboChartType.SelectedIndex == 1
+    ? "Грузоподъёмность, т"
+    : "Пробег, км",
+            textFont,
+            textBrush,
+            5,
+            42
+        );
     }
 }
